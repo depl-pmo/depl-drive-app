@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEPL Drive</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DEPL Drive">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+#cover{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .25s;z-index:5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#cover.off{opacity:0;pointer-events:none}
+#cover img{width:112px;height:112px}
+.bar{width:120px;height:3px;border-radius:3px;background:#ece9e1;overflow:hidden}
+.bar i{display:block;width:40%;height:100%;background:#15181b;border-radius:3px;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+#msg{display:none;text-align:center;color:#15181b;font-size:15px;padding:0 28px}
+#msg b{display:block;font-size:17px;margin-bottom:6px}
+#msg button{margin-top:16px;border:0;border-radius:12px;background:#15181b;color:#fff;font:600 15px system-ui;padding:12px 22px}
+#cover.err .bar{display:none}#cover.err #msg{display:block}
+</style>
+</head>
+<body>
+<div id="cover"><img src="icon-192.png" alt=""><div class="bar"><i></i></div>
+<div id="msg"><b id="mt"></b><span id="ms"></span><br><button id="retry" type="button">Try again</button></div></div>
+<iframe id="app" title="DEPL Drive" allow="geolocation *; camera *; microphone *; web-share *; clipboard-write *; fullscreen *"></iframe>
+<script>
+/* THE ONLY LINE TO CHANGE: the web app link (ends in /exec). Change it only if you make a brand new deployment. */
+var APP_URL = 'https://script.google.com/macros/s/AKfycbwUdF5-n_ZzoZrLvZPT5T5akntTIXj6fvGTDaptI3FbXNP-cX2wXrHyln28s70POWmv/exec';
+
+(function(){
+  var cover=document.getElementById('cover'),f=document.getElementById('app'),loaded=false;
+  function show(t,s){cover.className='err';document.getElementById('mt').textContent=t;document.getElementById('ms').textContent=s}
+  function go(){
+    cover.className='';
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)){show('Setup needed','The app link must be a script.google.com link ending in /exec.');return}
+    if(navigator.onLine===false){show('No internet','Check your connection and try again.');return}
+    var u=APP_URL,q=location.search.indexOf('page=admin')>-1?'page=admin':'';
+    if(q)u+=(u.indexOf('?')>-1?'&':'?')+q;
+    loaded=false;f.src=u;
+    setTimeout(function(){if(!loaded&&navigator.onLine===false)show('No internet','Check your connection and try again.')},12000);
+  }
+  f.addEventListener('load',function(){loaded=true;setTimeout(function(){cover.className='off'},250)});
+  document.getElementById('retry').onclick=go;
+  window.addEventListener('online',go);
+  window.addEventListener('load',function(){if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}});
+  go();
+})();
+</script>
+</body>
+</html>
