@@ -9,6 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DEPL Drive">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://ssl.gstatic.com">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -47,7 +50,14 @@ var APP_URL = 'https://script.google.com/macros/s/AKfycbwUdF5-n_ZzoZrLvZPT5T5akn
     loaded=false;f.src=u;
     setTimeout(function(){if(!loaded&&navigator.onLine===false)show('No internet','Check your connection and try again.')},12000);
   }
-  f.addEventListener('load',function(){loaded=true;setTimeout(function(){cover.className='off'},250)});
+  var hideT=0;
+  function hideCover(){clearTimeout(hideT);cover.className='off'}
+  /* the app tells us when its first screen is drawn; if an older version of the app never says so, hide after 4 s anyway */
+  window.addEventListener('message',function(ev){
+    var o=String(ev.origin||'');
+    if(ev.data&&ev.data.depl==='ready'&&(/\.googleusercontent\.com$/.test(o.replace('https://',''))||o==='https://script.google.com'))hideCover();
+  });
+  f.addEventListener('load',function(){loaded=true;clearTimeout(hideT);hideT=setTimeout(hideCover,4000)});
   document.getElementById('retry').onclick=go;
   window.addEventListener('online',go);
   window.addEventListener('load',function(){if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}});
